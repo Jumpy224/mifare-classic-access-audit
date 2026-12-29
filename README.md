@@ -2,7 +2,7 @@
 
 This is a write-up of two security assessments I carried out on my own access card. The first was done in May 2026 using a Flipper Zero. The second was a deeper re-audit in June 2026 using a Proxmark3, carried out after obtaining written authorisation.
 
-The card is a MIFARE Classic 1K compatible card on a Fudan FM11RF08S chip. Every sector uses the factory default key, and every data block is empty, which suggests the access control system authenticates on UID only. The chip also has published weaknesses, documented by Quarkslab in 2024.
+The card is a MIFARE Classic 1K compatible card. I recorded the chip as a Fudan FM11RF08S. Every sector uses the factory default key, and every data block is empty, which suggests the access control system authenticates on UID only. That chip has published weaknesses, documented by Quarkslab in 2024.
 
 Card details and the organisation name are withheld. The finding had not been remediated at the time of writing, so identifying the site would be irresponsible.
 
@@ -90,7 +90,7 @@ The Proxmark3 reported a static nonce on the card:
 [+] Static nonce: yes
 ```
 
-The chip is a Fudan FM11RF08S. Quarkslab's 2024 research shows that keys on this chip can be recovered in minutes through its backdoor key, even when they are not defaults. I did not need that attack here, because the default keys already gave full access.
+I recorded the chip as a Fudan FM11RF08S. The output above does not identify the exact model on its own. Quarkslab's 2024 research shows that keys on this chip can be recovered in minutes through its backdoor key, even when they are not defaults. I did not need that attack here, because the default keys already gave full access.
 
 ### Finding 2: Default keys on all 16 sectors
 
@@ -112,7 +112,7 @@ Sector 0, Block 2:  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 [all 47 data blocks identical]
 ```
 
-No credential data is stored on the card, so the UID is the only card-specific value available to a reader. The most likely explanation is that entry decisions are based on the UID alone. I have not confirmed this on the reader side, because testing the readers was out of scope.
+No credential data is stored on the card, so the UID is the only card-specific value available to a reader. The most likely explanation is that entry decisions are based on the UID alone. This write-up contains no reader-side results, because testing the readers was out of scope.
 
 If this is correct, changing the keys would not fix it. The readers would need to be reconfigured or replaced.
 
@@ -144,7 +144,7 @@ In a real attack, that URL could point to a phishing page. A cardholder or a UID
 1. The card can be read and cloned in under 2 minutes using consumer equipment.
 2. A clone can carry the original UID and an added NFC payload at the same time.
 
-**Inferred from the findings, not tested**
+**Inferred from the findings**
 
 3. A clone would be accepted by the organisation's readers, if they check only the UID.
 4. A card could be read at close range, such as through a pocket or bag, without the cardholder noticing.
